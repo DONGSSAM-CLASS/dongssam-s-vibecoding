@@ -1,6 +1,8 @@
 const pptxgen = require('pptxgenjs');
 const SKILL = '/root/.claude/skills/synced/4e24799b-3084-4389-9cf9-cc68b960ec00_6a3b1269-56f2-4219-b79c-4802612148ea/pptx';
-const { applyTheme } = require(SKILL + '/scripts/apply_theme.js');
+// 클라우드 세션의 pptx 스킬에 있는 테마 적용기. 로컬에 없으면 테마 적용 없이 만든다.
+let applyTheme = null;
+try { ({ applyTheme } = require(SKILL + '/scripts/apply_theme.js')); } catch (e) { console.log('apply_theme.js 없음: 테마 적용 생략'); }
 
 const OUT = process.argv[2];
 const FONT = '맑은 고딕';
@@ -290,6 +292,6 @@ dark('정확히 기억하는 것이 보훈이다', '기록관은 이제 여러�
 
 (async () => {
   await pres.writeFile({ fileName: OUT });
-  await applyTheme(OUT, THEME);
+  if (applyTheme) await applyTheme(OUT, THEME);
   console.log('written', OUT);
 })();
